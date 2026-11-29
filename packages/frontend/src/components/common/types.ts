@@ -16,6 +16,7 @@ export interface FormField {
     | 'checkbox'
     | 'switch'
     | 'date'
+    | 'datetime-local'
     | 'signature'
     | 'custom';
   placeholder?: string;

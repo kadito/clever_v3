@@ -105,7 +105,8 @@ export type ContentType =
   | 'remote-assistance'
   | 'reminders'
   | 'pending'
-  | 'installations-programming';
+  | 'installations-programming'
+  | 'user-tasks';
 
 // Request types
 export type CreateContentRequest<T extends BaseContent> = Omit<
@@ -189,6 +190,7 @@ export * from './types/contracts';
 export * from './types/work-sheets';
 export * from './types/remote-assistance';
 export * from './types/daily-records';
+export * from './types/user-tasks';
 export * from './types/installations-programming';
 
 // Validation functions are now exported from their specific modules

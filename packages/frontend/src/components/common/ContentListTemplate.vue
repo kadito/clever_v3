@@ -124,6 +124,7 @@
           v-for="item in displayedItems"
           :key="item.uuid"
           class="content-list-item"
+          :class="getItemClass(item)"
           @click="handleItemClick(item)"
         >
           <div class="flex items-start justify-between">
@@ -391,6 +392,7 @@ interface Props {
   getItemSubtitle?: (item: BaseContent) => string;
   getItemMeta1?: (item: BaseContent) => string;
   getItemMeta2?: (item: BaseContent) => string;
+  getItemClass?: (item: BaseContent) => string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -418,6 +420,7 @@ const props = withDefaults(defineProps<Props>(), {
     return date.toLocaleDateString('pt-PT');
   },
   getItemMeta2: (item: BaseContent) => item.data.status || '',
+  getItemClass: () => '',
 });
 
 const emit = defineEmits<{
@@ -516,6 +519,16 @@ const clearError = () => {
 .content-list-item {
   @apply bg-white rounded-touch border border-gray-200 p-4 transition-all duration-200 cursor-pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.content-list-item.content-list-item--done {
+  background-color: #dcfce7;
+  border-color: #86efac;
+}
+
+.content-list-item.content-list-item--overdue {
+  background-color: #ffedd5;
+  border-color: #fdba74;
 }
 
 .content-list-item:hover {

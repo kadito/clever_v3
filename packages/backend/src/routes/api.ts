@@ -19,6 +19,7 @@ import workSheetsRouter from './work-sheets';
 import remoteAssistanceRouter from './remote-assistance';
 import dailyRecordsRouter from './daily-records';
 import installationsProgrammingRouter from './installations-programming';
+import userTasksRouter from './user-tasks';
 import balanceRouter from './balance-routes';
 import fileRoutes from './file-routes';
 import type { AppContext } from '../types/auth';
@@ -68,6 +69,7 @@ const CONTENT_TYPES: ContentType[] = [
   'reminders',
   'pending',
   'installations-programming',
+  'user-tasks',
 ];
 
 // Apply authentication to all API routes except health check
@@ -142,6 +144,9 @@ api.route('/content/daily-records', dailyRecordsRouter);
 
 // Installations & Programming route with phase-based validation and progress tracking
 api.route('/content/installations-programming', installationsProgrammingRouter);
+
+// User Tasks route: owner-restricted for non-admins, sorted by planned execution date
+api.route('/content/user-tasks', userTasksRouter);
 
 // Balance routes for client balance information and reporting
 // Requirements: 8.1, 8.2, 8.3, 8.4, 9.1, 9.2, 9.3, 9.4, 9.5, 15.1, 15.2, 15.3, 15.4

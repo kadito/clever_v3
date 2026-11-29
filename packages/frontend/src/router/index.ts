@@ -11,6 +11,7 @@ const contentTypes = [
   'contracts',
   'licenses',
   'installations-programming',
+  'user-tasks',
   // 'reminders',
   // 'pending',
 ] as const;
@@ -25,6 +26,7 @@ const getContentTypeDisplayName = (contentType: string): string => {
     'daily-records': 'Registo Diário',
     'remote-assistance': 'Assistências Remotas',
     'installations-programming': 'Instalações e Programações',
+    'user-tasks': 'Lista de tarefas do Utilizador',
     reminders: 'Lembretes',
     pending: 'Pendentes',
   };
@@ -42,6 +44,7 @@ const getContentTypeIcon = (contentType: string): string => {
     'daily-records': '📅',
     'remote-assistance': '🔧',
     'installations-programming': '🔧',
+    'user-tasks': '✅',
     reminders: '💭',
     pending: '⏳',
   };
@@ -68,7 +71,8 @@ const generateContentRoutes = (): RouteRecordRaw[] => {
       contentType === 'work-sheets' ||
       contentType === 'remote-assistance' ||
       contentType === 'daily-records' ||
-      contentType === 'installations-programming'; // Clients, licenses, contracts, work-sheets, remote-assistance, and daily-records have specific components
+      contentType === 'installations-programming' ||
+      contentType === 'user-tasks'; // Clients, licenses, contracts, work-sheets, remote-assistance, and daily-records have specific components
 
     if (hasSpecificComponents) {
       // Use specific components for implemented content types

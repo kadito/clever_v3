@@ -18,6 +18,7 @@ export * from './types/licenses';
 export * from './types/work-sheets';
 export * from './types/remote-assistance';
 export * from './types/daily-records';
+export * from './types/user-tasks';
 export * from './types/installations-programming';
 
 // Re-export specific utilities for convenience

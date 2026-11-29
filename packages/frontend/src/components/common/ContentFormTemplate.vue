@@ -441,6 +441,25 @@
                             "
                           >
 
+                          <!-- Date and time input -->
+                          <input
+                            v-else-if="field.type === 'datetime-local'"
+                            :id="field.key"
+                            :value="formData?.[field.key] || ''"
+                            type="datetime-local"
+                            :required="field.required"
+                            :disabled="field.disabled"
+                            class="form-input"
+                            :class="{ 'border-red-500': validationErrors[field.key] }"
+                            @blur="validateField(field.key)"
+                            @change="
+                              e => {
+                                updateFieldValue(field.key, (e.target as HTMLInputElement).value);
+                                clearFieldError(field.key);
+                              }
+                            "
+                          >
+
                           <!-- Custom field slot -->
                           <div v-else-if="field.type === 'custom' && field.key === 'clientId'">
                             <ClientSearchInput

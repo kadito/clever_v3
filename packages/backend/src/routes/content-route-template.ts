@@ -8,7 +8,7 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { requireAuth, requireUserContext } from '../middleware/clerk';
 import { requireDeletePermission } from '../middleware/permissions';
-import { ContentStorageService, resolveContentRelations } from '@clever/shared';
+import { ContentStorageService, resolveContentRelations, getUserTaskState } from '@clever/shared';
 import type { StorageBucket } from '@clever/shared';
 import type {
   BaseContent,
@@ -26,7 +26,9 @@ import type {
  * Content-specific sorting strategies
  * Requirements: 8.6 - Content-specific sorting logic
  */
-export type SortStrategy = 'alphabetical' | 'date-desc' | 'date-asc';
+const USER_TASK_STATE_ORDER = ['Atrasado', 'Em progresso', 'Concluída'];
+
+export type SortStrategy = 'alphabetical' | 'date-desc' | 'date-asc' | 'task-state-planned-date';
 
 /**
  * Custom validation error that carries an HTTP status code.
@@ -50,6 +52,8 @@ export interface ContentRouteConfig<T extends BaseContent> {
   contentType: ContentType;
   sortStrategy: SortStrategy;
   searchFields?: string[];
+  /** Non-admin users only see items whose data.technician.userId is their own */
+  restrictToOwner?: boolean;
   validateCreate?: (data: any, userContext?: UserContext) => Promise<void> | void;
   validateUpdate?: (data: any, existingContent?: T, userContext?: UserContext) => Promise<void> | void;
   extractSearchableText?: (content: T) => string;
@@ -76,7 +80,7 @@ class ConfigurableContentStorageService<T extends BaseContent> extends ContentSt
    * Requirements: REQ-01, REQ-02, REQ-03 - Filtered listing with combined filters
    */
   async listFiltered(
-    filters: { collaborator?: string | undefined; date?: string | undefined; search?: string | undefined; expirationMonth?: string | undefined; clientId?: string | undefined },
+    filters: { collaborator?: string | undefined; date?: string | undefined; search?: string | undefined; expirationMonth?: string | undefined; clientId?: string | undefined; hideCompleted?: boolean },
     page: number = 1,
     limit: number = 50
   ): Promise<{ items: ContentWithRelations<T['data']>[]; total: number }> {
@@ -143,6 +147,10 @@ class ConfigurableContentStorageService<T extends BaseContent> extends ContentSt
       );
     }
 
+    if (filters.hideCompleted) {
+      filtered = filtered.filter((item: Record<string, unknown>) => item.estado !== 'Concluída');
+    }
+
     const sorted = this.sortIndexItems(filtered);
     const total = sorted.length;
     const startIndex = (page - 1) * limit;
@@ -187,6 +195,16 @@ class ConfigurableContentStorageService<T extends BaseContent> extends ContentSt
           const bText = b.nomeComercial || b.nomeEmpresa || b.searchableText || b.name || '';
           return aText.localeCompare(bText, 'pt-PT', { sensitivity: 'base' });
         });
+
+      case 'task-state-planned-date':
+        // Atrasado first, then Em progresso, then Concluída; inside each group the latest
+        // planned execution date first. Items without a date go last.
+        return items.sort(
+          (a, b) =>
+            USER_TASK_STATE_ORDER.indexOf(getUserTaskState(a)) -
+              USER_TASK_STATE_ORDER.indexOf(getUserTaskState(b)) ||
+            (b.dataPrevistaExecucao || '').localeCompare(a.dataPrevistaExecucao || '')
+        );
 
       case 'date-asc':
         // Sort by creation date (oldest first)
@@ -259,11 +277,13 @@ export function createContentRoutes<T extends BaseContent>(config: ContentRouteC
       );
 
       const searchQuery = c.req.query('search');
-      const collaborator = c.req.query('collaborator');
+      const isOwnerRestricted = Boolean(config.restrictToOwner) && user.userType !== 'Admin';
+      const collaborator = isOwnerRestricted ? user.userId : c.req.query('collaborator');
       const date = c.req.query('date');
       const rawExpirationMonth = c.req.query('expirationMonth');
       const expirationMonth = rawExpirationMonth && /^\d{4}-\d{2}$/.test(rawExpirationMonth) ? rawExpirationMonth : undefined;
       const clientId = c.req.query('clientId');
+      const hideCompleted = c.req.query('hideCompleted') === 'true';
       const page = parseInt(c.req.query('page') || '1');
       const limit = parseInt(c.req.query('limit') || '10');
 
@@ -277,7 +297,7 @@ export function createContentRoutes<T extends BaseContent>(config: ContentRouteC
         return c.json(response, 400);
       }
 
-      const hasFilters = Boolean(collaborator || date || expirationMonth || clientId);
+      const hasFilters = Boolean(collaborator || date || expirationMonth || clientId || hideCompleted);
 
       if (searchQuery && !hasFilters) {
         // Search content (legacy path — no extra filters)
@@ -293,7 +313,7 @@ export function createContentRoutes<T extends BaseContent>(config: ContentRouteC
       } else if (hasFilters) {
         // Filtered listing — read index, apply collaborator/date/search in AND, then paginate
         const { items, total } = await storage.listFiltered(
-          { collaborator, date, search: searchQuery, expirationMonth, clientId },
+          { collaborator, date, search: searchQuery, expirationMonth, clientId, hideCompleted },
           page,
           limit
         );
@@ -382,6 +402,15 @@ export function createContentRoutes<T extends BaseContent>(config: ContentRouteC
           timestamp: new Date().toISOString(),
         };
         return c.json(response, 404);
+      }
+
+      if (config.restrictToOwner && user.userType !== 'Admin' && item.data.technician?.userId !== user.userId) {
+        const response: ApiResponse = {
+          success: false,
+          error: 'Acesso negado',
+          timestamp: new Date().toISOString(),
+        };
+        return c.json(response, 403);
       }
 
       const response: ApiResponse<ContentWithRelations<any>> = {
