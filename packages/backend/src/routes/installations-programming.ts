@@ -146,7 +146,7 @@ function validateCreate(requestData: Record<string, unknown>, userContext?: User
  * Validate and process update based on action type
  * - 'save' (default): merge partial phase data without validation
  * - 'complete-phase': validate completion criteria, advance workflow
- * - 'unlock-phase': Admin-only, sets phase to unlocked state
+ * - 'unlock-phase': Admin/User, sets phase to unlocked state
  * Requirements: INST7-BR-002, INST7-BR-006, INST7-BR-007, INST7-BR-008,
  *              INST7-BR-011, INST7-BR-012, INST7-BR-013, INST7-AC-035,
  *              INST7-AC-038, INST7-AC-039, INST7-AC-040
@@ -218,7 +218,8 @@ function handleSaveAction(
   }
   if (data.phase5) merged.phase5 = { ...existing.phase5, ...(data.phase5 as Record<string, unknown>) };
   if (data.phase6) merged.phase6 = { ...existing.phase6, ...(data.phase6 as Record<string, unknown>) };
-  if (data.phase7) merged.phase7 = { ...existing.phase7, ...(data.phase7 as Record<string, unknown>) };
+  // fotosInstalacao is only managed by the file routes; never trust the client-sent list
+  if (data.phase7) merged.phase7 = { ...existing.phase7, ...(data.phase7 as Record<string, unknown>), fotosInstalacao: existing.phase7.fotosInstalacao };
 
   // Remove action/targetPhase from persisted data
   delete (merged as UpdatePayload).action;
@@ -266,7 +267,8 @@ function handleCompletePhaseAction(
   }
   if (data.phase5) merged.phase5 = { ...existing.phase5, ...(data.phase5 as Record<string, unknown>) };
   if (data.phase6) merged.phase6 = { ...existing.phase6, ...(data.phase6 as Record<string, unknown>) };
-  if (data.phase7) merged.phase7 = { ...existing.phase7, ...(data.phase7 as Record<string, unknown>) };
+  // fotosInstalacao is only managed by the file routes; never trust the client-sent list
+  if (data.phase7) merged.phase7 = { ...existing.phase7, ...(data.phase7 as Record<string, unknown>), fotosInstalacao: existing.phase7.fotosInstalacao };
 
   // Validate phase completion criteria
   const isValid = validatePhaseCompletion(targetPhase, merged as unknown as InstallationSevenPhasesData);
@@ -295,7 +297,7 @@ function handleCompletePhaseAction(
 }
 
 /**
- * Unlock-phase action: Admin-only, set phase to unlocked for re-editing
+ * Unlock-phase action: Admin/User, set phase to unlocked for re-editing
  * Requirements: INST7-BR-012, INST7-BR-013, INST7-AC-040
  */
 function handleUnlockPhaseAction(
@@ -304,7 +306,7 @@ function handleUnlockPhaseAction(
   userContext: UserContext,
   requestData: Record<string, unknown>,
 ): void {
-  // Permission check — Admin only
+  // Permission check — Admin or User (fail closed)
   if (!canUnlockPhase(userContext.userType)) {
     console.warn('Phase unlock denied:', JSON.stringify({
       userId: userContext.userId,

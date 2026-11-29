@@ -37,10 +37,10 @@ export function canViewAuditTrail(userType: UserType | null | undefined): boolea
 
 /**
  * Check if user can unlock a completed phase
- * Only Admins can unlock phases for re-editing
+ * Admins and Users can unlock phases for re-editing (missing userType -> deny)
  */
 export function canUnlockPhase(userType: UserType | null | undefined): boolean {
-  return isAdmin(userType);
+  return userType === 'Admin' || userType === 'User';
 }
 
 /**

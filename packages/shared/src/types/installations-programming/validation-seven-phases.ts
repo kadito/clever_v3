@@ -217,6 +217,7 @@ function validatePhase7(data: InstallationSevenPhasesData): boolean {
   return (
     phase7.dumpLido === true &&
     phase7.copiaSeguranca === true &&
+    Array.isArray(phase7.fotosInstalacao) &&
     phase7.fotosInstalacao.length >= 1
   );
 }
@@ -380,6 +381,6 @@ function getPhase7Errors(data: InstallationSevenPhasesData): string[] {
   const phase7 = data.phase7;
   if (!phase7.dumpLido) errors.push('dumpLido');
   if (!phase7.copiaSeguranca) errors.push('copiaSeguranca');
-  if (phase7.fotosInstalacao.length === 0) errors.push('fotosInstalacao');
+  if (!Array.isArray(phase7.fotosInstalacao) || phase7.fotosInstalacao.length === 0) errors.push('fotosInstalacao');
   return errors;
 }

@@ -105,6 +105,7 @@ export const SOFTWARE_OPTIONS = [
   { value: 'Software XD', label: 'Software XD' },
   { value: 'AIR Menu', label: 'AIR Menu' },
   { value: 'Cashlogy', label: 'Cashlogy' },
+  { value: 'Cloud Relogio de Ponto', label: 'Cloud Relogio de Ponto' },
 ] as const;
 
 // Vectron model options

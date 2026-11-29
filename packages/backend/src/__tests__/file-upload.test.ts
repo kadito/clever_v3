@@ -428,6 +428,20 @@ describe('File endpoints — delete', () => {
     app = buildApp(r2);
   });
 
+  it('blocks deleting the last photo of a completed installation', async () => {
+    const r2Key = `files/installations-programming/${TEST_UUID}/p.jpg`;
+    r2.store.set(r2Key, { body: new Uint8Array(10).buffer as ArrayBuffer });
+    seedContent(r2, 'installations-programming', TEST_UUID, {
+      phaseStatuses: Array(7).fill('completed'),
+      phase7: { fotosInstalacao: [{ key: r2Key, name: 'p.jpg', mimeType: 'image/jpeg', size: 10 }] },
+    });
+
+    const res = await app.request(`/content/installations-programming/${TEST_UUID}/files/p.jpg`, { method: 'DELETE' });
+
+    expect(res.status).toBe(409);
+    expect(r2.store.has(r2Key)).toBe(true);
+  });
+
   it('MI-IT-10: delete existing file removes from R2 and content data', async () => {
     const fileKey = 'abc-def.jpg';
     const r2Key = `files/${TYPE}/${TEST_UUID}/${fileKey}`;

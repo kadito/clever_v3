@@ -68,7 +68,7 @@
         </button>
       </div>
 
-      <!-- Admin Unlock Button (visible on completed phases for Admin) -->
+      <!-- Unlock Button (visible on completed phases for Admin and User) -->
       <div
         v-if="showUnlockButton"
         class="unlock-section"
@@ -435,6 +435,15 @@ const handleComplete = async (): Promise<void> => {
     // Reload so installationData.phase7.fotosInstalacao is up to date before
     // building the payload — backend validation reads from the merged record.
     await reloadData();
+
+    // Uploads are non-blocking: re-validate against the persisted photos
+    const persistedErrors = getPhaseValidationErrors(viewingPhase.value, buildCurrentPhaseData());
+    if (persistedErrors.length > 0) {
+      validationErrors.value = persistedErrors;
+      error.value = 'Não foi possível guardar a foto da instalação. Tente novamente.';
+      isSaving.value = false;
+      return;
+    }
   }
 
   const phasePayload = buildPhasePayload();
@@ -472,7 +481,7 @@ const handleComplete = async (): Promise<void> => {
     });
 };
 
-// ── Admin unlock ────────────────────────────────────────────────────
+// ── Unlock phase ────────────────────────────────────────────────────
 const handleUnlock = async (): Promise<void> => {
   isSaving.value = true;
   error.value = null;
