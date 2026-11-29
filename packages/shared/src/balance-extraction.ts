@@ -164,6 +164,37 @@ export function computePeriodWindows(
   return windows;
 }
 
+/**
+ * Fallback for legacy requests with an empty contractId: the client's contract that has
+ * `section` and a period window containing `date`. When several match, the contract whose
+ * containing window starts latest wins. Returns undefined when none matches.
+ */
+export function findContractIdForDate(
+  contracts: Array<{ uuid: string; data: Record<string, any> }>,
+  section: 'CPA' | 'SH',
+  date: string,
+  today?: string
+): string | undefined {
+  if (date < BALANCE_START_DATE) return undefined;
+  let bestId: string | undefined;
+  let bestStart = '';
+  for (const contract of contracts) {
+    if (!contract.data[`has${section}Contract`]) continue;
+    const windows = computePeriodWindows(
+      contract.data[`inicioContrato${section}`],
+      contract.data[`fimContrato${section}`],
+      BALANCE_START_DATE,
+      today
+    );
+    const win = windows.find((w) => w.periodStart <= date && date <= w.periodEnd);
+    if (win && win.periodStart > bestStart) {
+      bestId = contract.uuid;
+      bestStart = win.periodStart;
+    }
+  }
+  return bestId;
+}
+
 // ============================================================================
 // Section Routing Helper
 // ============================================================================

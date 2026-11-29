@@ -22,6 +22,7 @@ import {
   extractRemoteAssistanceDebtTransaction,
   hasTransactionChanges,
   computePeriodWindows,
+  findContractIdForDate,
   BALANCE_START_DATE,
 } from '@clever/shared';
 import { createBalancePeriodService } from './balance-service';
@@ -302,7 +303,8 @@ export async function migrateSaldo(
         const section = getSectionForServiceType(ws.data.otherData.serviceType);
         if (!section) continue; // INSTALAÇÃO
 
-        const contractId = ws.data.contractId;
+        const contractId =
+          ws.data.contractId || findContractIdForDate(contracts, section, ws.data.request.date);
         const activePeriod = dryRun
           ? findSimPeriod(contractId, section, ws.data.request.date)
           : contractId && ws.data.request.date >= BALANCE_START_DATE
@@ -333,7 +335,8 @@ export async function migrateSaldo(
         .sort((a, b) => (a.data.dataPedido || '').localeCompare(b.data.dataPedido || ''));
 
       for (const ra of remotes) {
-        const contractId = ra.data.contractId;
+        const contractId =
+          ra.data.contractId || findContractIdForDate(contracts, 'SH', ra.data.dataPedido);
         const activePeriod = dryRun
           ? findSimPeriod(contractId, 'SH', ra.data.dataPedido)
           : contractId && ra.data.dataPedido >= BALANCE_START_DATE

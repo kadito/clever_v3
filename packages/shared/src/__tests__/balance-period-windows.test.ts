@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computePeriodWindows } from '../balance-extraction';
+import { computePeriodWindows, findContractIdForDate } from '../balance-extraction';
 
 describe('computePeriodWindows()', () => {
   it('opens the previous period and the current one for an open-ended contract started in 2025', () => {
@@ -31,5 +31,29 @@ describe('computePeriodWindows()', () => {
   it('returns a single current window when the contract started in 2026, and none without a start date', () => {
     expect(computePeriodWindows('2026-02-01', '', '2026-01-01', '2026-11-18')).toHaveLength(1);
     expect(computePeriodWindows('', '', '2026-01-01', '2026-11-18')).toEqual([]);
+  });
+});
+
+describe('findContractIdForDate()', () => {
+  const today = '2026-11-18';
+  const sh = (uuid: string, inicio: string, fim = '') => ({
+    uuid,
+    data: { hasSHContract: true, inicioContratoSH: inicio, fimContratoSH: fim },
+  });
+
+  it('returns the only contract whose period contains the date', () => {
+    expect(findContractIdForDate([sh('a', '2025-03-01')], 'SH', '2026-05-10', today)).toBe('a');
+  });
+
+  it('picks the contract whose period starts latest when several match', () => {
+    const contracts = [sh('old', '2025-03-01'), sh('new', '2026-04-01')];
+    expect(findContractIdForDate(contracts, 'SH', '2026-05-10', today)).toBe('new');
+  });
+
+  it('returns undefined without the section, outside any period, or before the start date', () => {
+    const cpaOnly = [{ uuid: 'c', data: { hasCPAContract: true, inicioContratoCPA: '2025-03-01', fimContratoCPA: '' } }];
+    expect(findContractIdForDate(cpaOnly, 'SH', '2026-05-10', today)).toBeUndefined();
+    expect(findContractIdForDate([sh('a', '2026-06-01')], 'SH', '2026-05-10', today)).toBeUndefined();
+    expect(findContractIdForDate([sh('a', '2025-03-01')], 'SH', '2025-12-31', today)).toBeUndefined();
   });
 });
