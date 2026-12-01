@@ -517,6 +517,7 @@ const addSoftware = (formData: any) => {
     formData.softwares = [];
   }
 
+  pendingSoftwareFormData.value = formData;
   const newSoftware: ClientSoftware = {
     id: nextSoftwareId.value++,
     name: '' as any,
@@ -539,7 +540,15 @@ const saveSoftware = (_id: number | string) => {
   editingSoftwareId.value = null;
 };
 
-const cancelEditSoftware = (_id: number | string) => {
+const pendingSoftwareFormData = ref<any>(null);
+
+const cancelEditSoftware = (id: number | string) => {
+  if (pendingSoftwareFormData.value?.softwares) {
+    const idx = pendingSoftwareFormData.value.softwares.findIndex((s: any) => Number(s.id) === Number(id));
+    if (idx !== -1 && !pendingSoftwareFormData.value.softwares[idx].name) {
+      pendingSoftwareFormData.value.softwares.splice(idx, 1);
+    }
+  }
   editingSoftwareId.value = null;
 };
 

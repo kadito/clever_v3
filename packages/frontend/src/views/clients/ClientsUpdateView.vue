@@ -606,6 +606,13 @@ const saveSoftware = (id: number | string) => {
 };
 
 const cancelEditSoftware = (id: number | string) => {
+  const formData = client.value?.data;
+  if (formData?.softwares) {
+    const index = formData.softwares.findIndex(s => Number(s.id) === Number(id));
+    if (index !== -1 && !formData.softwares[index].name) {
+      formData.softwares.splice(index, 1);
+    }
+  }
   editingSoftwareId.value = null;
 };
 
