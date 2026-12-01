@@ -134,6 +134,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import type { ContractPeriod } from '@clever/shared';
+import { formatHoursValue } from '@clever/shared';
 
 interface Props {
   clientId: string;
@@ -177,7 +178,10 @@ const resourceRows = (period: ContractPeriod): ResourceRow[] => {
     return {
       key,
       label: RESOURCE_LABELS[key],
-      display: `${remaining} / ${original}`,
+      display:
+        key === 'horasAssistenciaAnuais'
+          ? `${formatHoursValue(remaining)} / ${formatHoursValue(original)} h`
+          : `${remaining} / ${original}`,
       showBar: original > 0,
       percent,
       exhausted: original > 0 && remaining <= 0,

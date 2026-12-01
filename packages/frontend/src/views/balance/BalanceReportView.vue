@@ -171,6 +171,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { usePermissions } from '@/composables/usePermissions';
 import type { ContractPeriod } from '@clever/shared';
+import { formatHoursValue } from '@clever/shared';
 
 interface BalanceSummary {
   totalClients: number;
@@ -252,6 +253,7 @@ const formatResource = (period: ContractPeriod, key: ResourceKey): string => {
   const rem = period.remainingResources[key];
   const orig = period.originalResources[key];
   if (rem === -1 || orig === -1) return 'Ilimitado';
+  if (key === 'horasAssistenciaAnuais') return `${formatHoursValue(rem)} / ${formatHoursValue(orig)} h`;
   return `${rem} / ${orig}`;
 };
 

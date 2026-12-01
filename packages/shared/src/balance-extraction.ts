@@ -133,6 +133,11 @@ export function computeCurrentPeriodWindow(
   };
 }
 
+/** Hours as decimal with up to 2 decimals and no unit, e.g. 0.25, 9.25, 9. */
+export function formatHoursValue(hours: number): string {
+  return String(Math.round(hours * 100) / 100);
+}
+
 /** Requests dated before this are out of scope for the balance rebuild (stay as debt, no period). */
 export const BALANCE_START_DATE = '2026-01-01';
 

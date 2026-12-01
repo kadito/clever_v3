@@ -6,7 +6,7 @@ import type {
   BalanceTransaction,
   Contract,
 } from '@clever/shared';
-import { computeCurrentPeriodWindow } from '@clever/shared';
+import { computeCurrentPeriodWindow, formatHoursValue } from '@clever/shared';
 
 export interface BalanceSummary {
   totalClients: number;
@@ -87,6 +87,8 @@ export class BalanceReportingService {
     const rows = periods.map(p => {
       const fmt = (rem: number, orig: number) =>
         `${rem === -1 ? 'Ilimitado' : rem}/${orig === -1 ? 'Ilimitado' : orig}`;
+      const fmtHours = (rem: number, orig: number) =>
+        `${rem === -1 ? 'Ilimitado' : formatHoursValue(rem)}/${orig === -1 ? 'Ilimitado' : formatHoursValue(orig)}`;
       return [
         p.clientId,
         p.contractId,
@@ -95,7 +97,7 @@ export class BalanceReportingService {
         p.periodEnd,
         fmt(p.remainingResources.manutencoesPorAno, p.originalResources.manutencoesPorAno),
         fmt(p.remainingResources.deslocacoesPorAno, p.originalResources.deslocacoesPorAno),
-        fmt(p.remainingResources.horasAssistenciaAnuais, p.originalResources.horasAssistenciaAnuais),
+        fmtHours(p.remainingResources.horasAssistenciaAnuais, p.originalResources.horasAssistenciaAnuais),
       ].join(',');
     });
 
@@ -144,6 +146,8 @@ export class BalanceReportingService {
     const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
     const fmt = (rem: number, orig: number) =>
       `${rem === -1 ? 'Ilimitado' : rem}/${orig === -1 ? 'Ilimitado' : orig}`;
+    const fmtHours = (rem: number, orig: number) =>
+      `${rem === -1 ? 'Ilimitado' : formatHoursValue(rem)}/${orig === -1 ? 'Ilimitado' : formatHoursValue(orig)}`;
 
     // Build the three cells (estado, período, resources) for one section.
     const sectionCells = (
@@ -174,7 +178,7 @@ export class BalanceReportingService {
             };
 
       if (!window) {
-        return ['Sem datas', '-', fmt(orig.m, orig.m), fmt(orig.d, orig.d), fmt(orig.h, orig.h)];
+        return ['Sem datas', '-', fmt(orig.m, orig.m), fmt(orig.d, orig.d), fmtHours(orig.h, orig.h)];
       }
 
       const estado = window.isActive ? 'Ativo' : 'Expirado';
@@ -191,7 +195,7 @@ export class BalanceReportingService {
         periodo,
         fmt(rem.manutencoesPorAno, og.manutencoesPorAno),
         fmt(rem.deslocacoesPorAno, og.deslocacoesPorAno),
-        fmt(rem.horasAssistenciaAnuais, og.horasAssistenciaAnuais),
+        fmtHours(rem.horasAssistenciaAnuais, og.horasAssistenciaAnuais),
       ];
     };
 

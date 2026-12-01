@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computePeriodWindows, findContractIdForDate } from '../balance-extraction';
+import { computePeriodWindows, findContractIdForDate, formatHoursValue } from '../balance-extraction';
 
 describe('computePeriodWindows()', () => {
   it('opens the previous period and the current one for an open-ended contract started in 2025', () => {
@@ -55,5 +55,14 @@ describe('findContractIdForDate()', () => {
     expect(findContractIdForDate(cpaOnly, 'SH', '2026-05-10', today)).toBeUndefined();
     expect(findContractIdForDate([sh('a', '2026-06-01')], 'SH', '2026-05-10', today)).toBeUndefined();
     expect(findContractIdForDate([sh('a', '2025-03-01')], 'SH', '2025-12-31', today)).toBeUndefined();
+  });
+});
+
+describe('formatHoursValue()', () => {
+  it('shows decimal hours with up to 2 decimals', () => {
+    expect(formatHoursValue(0.25)).toBe('0.25');
+    expect(formatHoursValue(9.25)).toBe('9.25');
+    expect(formatHoursValue(9)).toBe('9');
+    expect(formatHoursValue(8.299999999)).toBe('8.3');
   });
 });

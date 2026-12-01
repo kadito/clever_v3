@@ -198,7 +198,7 @@
                 class="change-value"
                 :class="getChangeClass(transaction.changes.contractUsageChanges.horasAssistenciaAnuais)"
               >
-                {{ formatUsageChange(transaction.changes.contractUsageChanges.horasAssistenciaAnuais) }}
+                {{ formatHoursChange(transaction.changes.contractUsageChanges.horasAssistenciaAnuais) }}
               </span>
             </div>
           </div>
@@ -252,6 +252,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import type { BalanceTransaction } from '@clever/shared';
+import { formatHoursValue } from '@clever/shared';
 
 interface Props {
   clientId: string;
@@ -389,6 +390,11 @@ const formatCurrencyChange = (value: number): string => {
 const formatUsageChange = (value: number): string => {
   if (value === 0) return '0';
   return value > 0 ? `+${value}` : value.toString();
+};
+
+const formatHoursChange = (value: number): string => {
+  if (value === 0) return '0 h';
+  return `${value > 0 ? '+' : '-'}${formatHoursValue(Math.abs(value))} h`;
 };
 
 const getChangeClass = (value: number): string => {
