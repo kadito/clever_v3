@@ -4,13 +4,14 @@
  */
 
 import { Hono } from 'hono';
+import type { Context } from 'hono';
 import {
   createContentRoutes,
   createStandardContentConfig,
   contentErrorHandler,
   HttpValidationError,
 } from './content-route-template';
-import type { UserContext, UserTask, UserTaskData, TechnicianUser } from '@clever/shared';
+import type { UserContext, UserTask, UserTaskData, TechnicianUser, StorageBucket, ApiResponse } from '@clever/shared';
 import { validateUserTaskCreation, validateUserTaskUpdate, isAdmin } from '@clever/shared';
 import { extractTechnicianUser } from '../utils/technician-assignment';
 
@@ -122,5 +123,40 @@ userTaskConfig.validateCreate = validateUserTaskCreate;
 userTaskConfig.validateUpdate = validateUserTaskUpdateData;
 
 userTasksRouter.route('/', createContentRoutes<UserTask>(userTaskConfig));
+
+userTasksRouter.get('/collaborators', async (c: Context): Promise<Response> => {
+  const r2Bucket = c.env?.R2_BUCKET as StorageBucket;
+  if (!r2Bucket) {
+    return c.json({ success: false, error: 'Storage not available', timestamp: new Date().toISOString() } satisfies ApiResponse, 500);
+  }
+
+  type CollaboratorEntry = { userId: string; name: string };
+  let collaborators: CollaboratorEntry[] = [];
+  let errorOccurred = false;
+
+  await r2Bucket
+    .get('indexes/user-tasks-index.json')
+    .then(async (indexObject) => {
+      if (!indexObject) return;
+      const index = (await indexObject.json()) as { items: Array<{ isDeleted?: boolean; technicianUserId?: string | null; technicianName?: string | null }> };
+      const seen = new Map<string, string>();
+      for (const item of index.items) {
+        if (item.isDeleted) continue;
+        if (!item.technicianUserId || !item.technicianName) continue;
+        if (!seen.has(item.technicianUserId)) seen.set(item.technicianUserId, item.technicianName);
+      }
+      collaborators = Array.from(seen, ([userId, name]) => ({ userId, name }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-PT'));
+    })
+    .catch((error: unknown) => {
+      console.error('Error fetching user-tasks collaborators:', error);
+      errorOccurred = true;
+    });
+
+  if (errorOccurred) {
+    return c.json({ success: false, error: 'Failed to retrieve collaborators', timestamp: new Date().toISOString() } satisfies ApiResponse, 500);
+  }
+  return c.json({ success: true, data: collaborators, timestamp: new Date().toISOString() } satisfies ApiResponse<CollaboratorEntry[]>);
+});
 
 export default userTasksRouter;

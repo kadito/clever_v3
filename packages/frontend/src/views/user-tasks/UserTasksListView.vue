@@ -81,7 +81,6 @@ import type { BaseContent, ContentWithRelations, UserTask } from '@clever/shared
 import { getUserTaskState } from '@clever/shared';
 import ContentListTemplate from '@/components/common/ContentListTemplate.vue';
 import { useApi } from '@/composables/useApi';
-import { useDailyRecordsFilters } from '@/composables/useDailyRecordsFilters';
 import { useUserType } from '@/composables/useUserType';
 
 type TaskItem = ContentWithRelations<UserTask['data']>;
@@ -89,7 +88,7 @@ type TaskItem = ContentWithRelations<UserTask['data']>;
 const router = useRouter();
 const api = useApi<UserTask>('user-tasks');
 const { isAdmin } = useUserType();
-const { collaborators, fetchCollaborators } = useDailyRecordsFilters();
+const collaborators = ref<{ userId: string; name: string }[]>();
 
 const isLoading = ref(false);
 const error = ref<string | null>(null);
@@ -158,6 +157,9 @@ watch([searchQuery, selectedCollaborator, showAll, itemsPerPage], () => loadTask
 
 onMounted(() => {
   loadTasks();
-  fetchCollaborators();
+  fetch('/api/content/user-tasks/collaborators')
+    .then(r => r.json() as Promise<{ success: boolean; data: { userId: string; name: string }[] }>)
+    .then(data => { if (data.success) collaborators.value = data.data; })
+    .catch(() => {});
 });
 </script>
