@@ -10,7 +10,8 @@ export type InstallationType =
   | 'balanças'
   | 'CCTV'
   | 'Alarmes'
-  | 'Botões de chamada e relógios';
+  | 'Botões de chamada e relógios'
+  | 'Relógio de Ponto';
 
 export type PhaseStatus = 'not_started' | 'in_progress' | 'completed' | 'unlocked';
 
@@ -391,4 +392,5 @@ export const INSTALLATION_TYPES: readonly InstallationType[] = [
   'CCTV',
   'Alarmes',
   'Botões de chamada e relógios',
+  'Relógio de Ponto',
 ] as const;

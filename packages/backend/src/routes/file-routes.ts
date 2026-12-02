@@ -252,21 +252,36 @@ fileRoutes.delete('/:type/:uuid/files/:fileKey', async (c: Context) => {
     );
   }
 
-  // Delete from R2
-  await r2.delete(r2Key);
-
   // Update content data — remove matching FileReference
   const contentKey = `content/${type}/${uuid}.json`;
   const contentObj = await r2.get(contentKey);
 
-  if (contentObj) {
-    const content = (await contentObj.json()) as Record<string, unknown> & {
-      data: Record<string, unknown>;
-      version: number;
-      updatedAt: string;
-      updatedBy: string;
-    };
+  const content = contentObj
+    ? ((await contentObj.json()) as Record<string, unknown> & {
+        data: Record<string, unknown>;
+        version: number;
+        updatedAt: string;
+        updatedBy: string;
+      })
+    : null;
 
+  // A completed installation must keep at least one installation photo
+  if (type === 'installations-programming' && content) {
+    const phase7 = content.data.phase7 as { fotosInstalacao?: FileReference[] } | undefined;
+    const photos = phase7?.fotosInstalacao ?? [];
+    const statuses = content.data.phaseStatuses as string[] | undefined;
+    if (statuses?.[6] === 'completed' && photos.some((photo) => photo.key === r2Key) && photos.every((photo) => photo.key === r2Key)) {
+      return c.json(
+        { success: false, error: { code: 409, message: 'A foto da instalação é obrigatória' } },
+        409
+      );
+    }
+  }
+
+  // Delete from R2
+  await r2.delete(r2Key);
+
+  if (content) {
     const data = content.data;
 
     // Recursively search all fields in data for the matching FileReference

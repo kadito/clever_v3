@@ -262,6 +262,7 @@ const getInstallationTypeBadgeClass = (item: BaseContent): string => {
     case 'Alarmes':
       return 'bg-orange-100 text-orange-800';
     case 'Botões de chamada e relógios':
+    case 'Relógio de Ponto':
       return 'bg-teal-100 text-teal-800';
     default:
       return 'bg-gray-100 text-gray-800';

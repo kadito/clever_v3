@@ -98,6 +98,14 @@ export const CONTENT_RELATION_CONFIGS: Record<string, RelationFieldConfig[]> = {
       displayName: 'Assistência Remota',
     },
   ],
+  'user-tasks': [
+    {
+      fieldName: 'clientId',
+      targetType: 'clients',
+      required: false, // Required by user-task validation, not by the relation system
+      displayName: 'Cliente',
+    },
+  ],
   clients: [
     {
       fieldName: 'contractId',

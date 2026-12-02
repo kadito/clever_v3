@@ -8,7 +8,6 @@ export * from './storage';
 export * from './relation-type-guards';
 export * from './permissions';
 export * from './balance-types';
-export * from './balance-utils';
 export * from './balance-extraction';
 export * from './file-validation';
 
@@ -19,6 +18,7 @@ export * from './types/licenses';
 export * from './types/work-sheets';
 export * from './types/remote-assistance';
 export * from './types/daily-records';
+export * from './types/user-tasks';
 export * from './types/installations-programming';
 
 // Re-export specific utilities for convenience
